@@ -1,0 +1,31 @@
+<%- include('partials/head', { title: 'Instructor Dashboard' }) %>
+
+<body>
+    <h1>Instructor Dashboard</h1>
+    <p>Hello, <%= user.name %> | <a href="/logout">Logout</a></p>
+    <%- include('partials/messages') %>
+
+    <h2>My Courses</h2>
+    <% if (courses.length > 0) { %>
+    <table>
+        <thead>
+            <tr><th>Course ID</th><th>Course Name</th><th>Slot</th><th>Credits</th><th>Enrolled</th></tr>
+        </thead>
+        <tbody>
+            <% courses.forEach(course => { %>
+            <tr>
+                <td><a href="/instructor/course/<%= encodeURIComponent(course.course_id) %>"><%= course.course_id %></a></td>
+                <td><%= course.course_name %></td>
+                <td><%= course.slot %></td>
+                <td><%= course.credits %></td>
+                <td><%= course.enrolled %> / <%= course.capacity %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } else { %>
+    <p>Not teaching any course this semester.</p>
+    <% } %>
+</body>
+
+</html>

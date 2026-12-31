@@ -1,0 +1,5 @@
+<% ['success', 'error', 'warning'].forEach(type => { %>
+    <% if (typeof query[type] === 'string') { %>
+        <p class="message <%= type %>"><%= query[type].replaceAll('_', ' ') %></p>
+    <% } %>
+<% }) %>

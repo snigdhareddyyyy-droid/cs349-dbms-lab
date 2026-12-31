@@ -1,0 +1,104 @@
+-- Part 1: what an index does to a lookup and to a bulk insert.
+-- Run with: psql -d univ -a -f part1_ipl_index.sql
+DROP TABLE IF EXISTS ipl_deliveries;
+psql:part1_ipl_index.sql:4: NOTICE:  table "ipl_deliveries" does not exist, skipping
+DROP TABLE
+CREATE TABLE ipl_deliveries (
+    ball_id     INT,
+    runs_scored INT
+);
+CREATE TABLE
+-- 1.1 Bulk insert into a table without an index
+EXPLAIN ANALYZE
+WITH RECURSIVE deliveries AS (
+    SELECT 1 AS ball_id, 2 AS runs_scored
+    UNION ALL
+    SELECT ball_id + 1, runs_scored + 1 FROM deliveries WHERE ball_id < 10000
+)
+INSERT INTO ipl_deliveries SELECT * FROM deliveries;
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Insert on ipl_deliveries  (cost=2.72..3.34 rows=0 width=0) (actual time=3.708..3.708 rows=0.00 loops=1)
+   Buffers: shared hit=10086 dirtied=45 written=48
+   CTE deliveries
+     ->  Recursive Union  (cost=0.00..2.72 rows=31 width=8) (actual time=0.001..1.294 rows=10000.00 loops=1)
+           Storage: Memory  Maximum Storage: 33kB
+           ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1.00 loops=1)
+           ->  WorkTable Scan on deliveries deliveries_1  (cost=0.00..0.24 rows=3 width=8) (actual time=0.000..0.000 rows=1.00 loops=10000)
+                 Filter: (ball_id < 10000)
+                 Rows Removed by Filter: 0
+   ->  CTE Scan on deliveries  (cost=0.00..0.62 rows=31 width=8) (actual time=0.002..1.918 rows=10000.00 loops=1)
+         Storage: Memory  Maximum Storage: 441kB
+ Planning Time: 0.049 ms
+ Execution Time: 3.734 ms
+(13 rows)
+
+ANALYZE ipl_deliveries;
+ANALYZE
+-- 1.2 Look up one delivery without an index
+EXPLAIN ANALYZE SELECT * FROM ipl_deliveries WHERE ball_id = 1000;
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Seq Scan on ipl_deliveries  (cost=0.00..170.00 rows=1 width=8) (actual time=0.024..0.200 rows=1.00 loops=1)
+   Filter: (ball_id = 1000)
+   Rows Removed by Filter: 9999
+   Buffers: shared hit=45
+ Planning:
+   Buffers: shared hit=13
+ Planning Time: 0.039 ms
+ Execution Time: 0.202 ms
+(8 rows)
+
+-- 1.3 Add the index
+CREATE INDEX idx_ball_id ON ipl_deliveries (ball_id);
+CREATE INDEX
+-- 1.4 The same lookup with the index
+EXPLAIN ANALYZE SELECT * FROM ipl_deliveries WHERE ball_id = 1000;
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_ball_id on ipl_deliveries  (cost=0.29..8.30 rows=1 width=8) (actual time=0.006..0.006 rows=1.00 loops=1)
+   Index Cond: (ball_id = 1000)
+   Index Searches: 1
+   Buffers: shared hit=1 read=2
+ Planning:
+   Buffers: shared hit=15 read=1
+ Planning Time: 0.052 ms
+ Execution Time: 0.010 ms
+(8 rows)
+
+-- 1.5 Empty the table. VACUUM also clears the dead rows and index entries.
+DELETE FROM ipl_deliveries;
+DELETE 10000
+VACUUM ipl_deliveries;
+VACUUM
+SELECT count(*) FROM ipl_deliveries;
+ count 
+-------
+     0
+(1 row)
+
+-- 1.6 The same bulk insert, now with an index to maintain
+EXPLAIN ANALYZE
+WITH RECURSIVE deliveries AS (
+    SELECT 1 AS ball_id, 2 AS runs_scored
+    UNION ALL
+    SELECT ball_id + 1, runs_scored + 1 FROM deliveries WHERE ball_id < 10000
+)
+INSERT INTO ipl_deliveries SELECT * FROM deliveries;
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Insert on ipl_deliveries  (cost=2.72..3.34 rows=0 width=0) (actual time=6.755..6.755 rows=0.00 loops=1)
+   Buffers: shared hit=29710 dirtied=72 written=73
+   CTE deliveries
+     ->  Recursive Union  (cost=0.00..2.72 rows=31 width=8) (actual time=0.001..1.306 rows=10000.00 loops=1)
+           Storage: Memory  Maximum Storage: 33kB
+           ->  Result  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1.00 loops=1)
+           ->  WorkTable Scan on deliveries deliveries_1  (cost=0.00..0.24 rows=3 width=8) (actual time=0.000..0.000 rows=1.00 loops=10000)
+                 Filter: (ball_id < 10000)
+                 Rows Removed by Filter: 0
+   ->  CTE Scan on deliveries  (cost=0.00..0.62 rows=31 width=8) (actual time=0.001..1.916 rows=10000.00 loops=1)
+         Storage: Memory  Maximum Storage: 441kB
+ Planning Time: 0.020 ms
+ Execution Time: 6.760 ms
+(13 rows)
+

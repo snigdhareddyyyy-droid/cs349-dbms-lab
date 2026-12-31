@@ -1,0 +1,17 @@
+{
+  "name": "kafka-stock-backend",
+  "version": "1.0.0",
+  "description": "Kafka streaming stock data pipeline - backend",
+  "main": "producer.js",
+  "scripts": {
+    "producer": "node producer.js",
+    "consumer": "node consumer.js",
+    "dashboard": "node dashboard-server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4",
+    "express": "^4.18.2",
+    "ws": "^8.16.0"
+  }
+}

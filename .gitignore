@@ -1,0 +1,20 @@
+# Dependencies and builds
+node_modules/
+dist/
+.expo/
+.venv/
+venv/
+__pycache__/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Datasets to download separately (see the lab READMEs)
+imdb_top_1000.csv
+largeRelationsInsertFile.sql
+
+# OS and logs
+.DS_Store
+*.log

@@ -1,0 +1,43 @@
+<%- include('partials/head', { title: 'Course Details' }) %>
+
+<body>
+    <h1>Manage <%= courseId %></h1>
+    <a href="/instructor/dashboard">Back to Dashboard</a>
+    <%- include('partials/messages') %>
+
+    <h2>Add Student</h2>
+    <form action="/instructor/add-student" method="POST">
+        <input type="hidden" name="course_id" value="<%= courseId %>">
+        <label>Student username: <input type="text" name="student_username" required></label>
+        <button type="submit">Add</button>
+    </form>
+
+    <h2>Enrolled Students</h2>
+    <% if (students.length > 0) { %>
+    <table>
+        <thead>
+            <tr><th>Student ID</th><th>Username</th><th>Name</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            <% students.forEach(student => { %>
+            <tr>
+                <td><%= student.user_id %></td>
+                <td><%= student.username %></td>
+                <td><%= student.full_name %></td>
+                <td>
+                    <form action="/instructor/remove-student" method="POST">
+                        <input type="hidden" name="course_id" value="<%= courseId %>">
+                        <input type="hidden" name="student_id" value="<%= student.user_id %>">
+                        <button type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } else { %>
+    <p>No one is registered for this course.</p>
+    <% } %>
+</body>
+
+</html>

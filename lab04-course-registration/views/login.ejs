@@ -1,0 +1,14 @@
+<%- include('partials/head', { title: 'Login - Course Registration' }) %>
+
+<body>
+    <h1>Course Registration Portal</h1>
+    <%- include('partials/messages') %>
+
+    <form action="/login" method="POST">
+        <p><label>Username: <input type="text" name="username" required></label></p>
+        <p><label>Password: <input type="password" name="password" required></label></p>
+        <button type="submit">Login</button>
+    </form>
+</body>
+
+</html>
