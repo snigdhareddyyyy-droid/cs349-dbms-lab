@@ -1,8 +1,7 @@
 # CS 349 DBMS Lab
 
 My solutions to the lab exercises of CS 349, the Database Management Systems lab
-(Spring 2026). The code was cleaned up after the course: bugs
-were fixed and problem statements added.
+(Spring 2026). 
 
 | Lab | Topic | Built with |
 |---|---|---|
@@ -17,8 +16,7 @@ were fixed and problem statements added.
 
 Each folder has its own README with the problem statement, how to run it, and
 what was improved over the version I submitted. The problem statements are in my
-own words. Labs 1, 2 and 8 are not included, and the Kafka lab had no number.
-
+own words. 
 ## Requirements
 
 - PostgreSQL (tested with version 18), plus the pgvector extension for lab 9
